@@ -1,0 +1,11 @@
+# JFBMS master overrides on top of sdkconfig.defaults.esp32c6_fh4.
+
+# Fast ADC: the continuous-ADC DMA ISR must stay IRAM-safe across flash writes
+# (enforced by #error in jfbms_master_fast_adc.c).
+CONFIG_ADC_CONTINUOUS_ISR_IRAM_SAFE=y
+CONFIG_RINGBUF_PLACE_ISR_FUNCTIONS_INTO_FLASH=n
+
+# Flash size: the image is within a few KB of the 1600k OTA slot.
+# (CONFIG_ESP_WIFI_FTM_ENABLE=n would save more but fails to link on IDF 6.1.1 C6.)
+# Error codes print as hex instead of names; log level is 0 anyway.
+CONFIG_ESP_ERR_TO_NAME_LOOKUP=n
