@@ -116,8 +116,16 @@ if(DEFINED HW_NAME AND DEFINED HW_TARGET AND DEFINED HW_FILE_NAME)
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${SDKCONFIG_DEFAULTS_FILE}")
     set(SDKCONFIG_DEFAULTS ${SDKCONFIG_DEFAULTS_FILE})
 
-    # Auto-generate QML files if any *.qml files exist alongside the HW config
+    # Optional board overrides layered on top of the shared target defaults.
     get_filename_component(HW_DIR ${HW_FILE_NAME} DIRECTORY)
+    set(HW_SDKCONFIG_DEFAULTS_FILE "${CMAKE_CURRENT_SOURCE_DIR}/${HW_DIR}/sdkconfig.defaults")
+    if(EXISTS "${HW_SDKCONFIG_DEFAULTS_FILE}")
+        list(APPEND SDKCONFIG_DEFAULTS "${HW_SDKCONFIG_DEFAULTS_FILE}")
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${HW_SDKCONFIG_DEFAULTS_FILE}")
+        message(STATUS "Using board sdkconfig overrides ${HW_DIR}/sdkconfig.defaults for ${HW_NAME}")
+    endif()
+
+    # Auto-generate QML files if any *.qml files exist alongside the HW config
     file(GLOB QMLUI_QML_SRCS "${CMAKE_CURRENT_SOURCE_DIR}/${HW_DIR}/*.qml")
     
     if(QMLUI_QML_SRCS)
@@ -215,6 +223,7 @@ endif()
 # Include ESP-IDF project cmake
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 idf_build_set_property(VESC_HW_FILE ${HW_FILE})
+idf_build_set_property(VESC_HW_DIR "${CMAKE_CURRENT_SOURCE_DIR}/${HW_DIR}")
 
 # ESP-IDF remainder boilerplate
 get_filename_component(ProjectId ${CMAKE_CURRENT_LIST_DIR} NAME)

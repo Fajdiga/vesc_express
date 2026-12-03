@@ -118,6 +118,7 @@ set(COMPONENT_ADD_INCLUDEDIRS
 "hwconf"
 "hwconf/devkits"
 "hwconf/tartan"
+"${CMAKE_SOURCE_DIR}/${HW_DIR}"
 "hwconf/trampa"
 "hwconf/trampa/bms_rb"
 "hwconf/vesc"
@@ -155,9 +156,23 @@ set(COMPONENT_ADD_INCLUDEDIRS
 "lowzip"
 )
 
+# Optional board build hook next to the hw header. It may edit COMPONENT_SRCS
+# and append to HW_LDFRAGMENTS and HW_COMPILE_DEFINITIONS.
+idf_build_get_property(hw_dir VESC_HW_DIR)
+set(HW_LDFRAGMENTS "")
+set(HW_COMPILE_DEFINITIONS "")
+if(hw_dir AND EXISTS "${hw_dir}/hw.cmake")
+    include("${hw_dir}/hw.cmake")
+endif()
+
 idf_component_register(SRCS ${COMPONENT_SRCS}
     INCLUDE_DIRS ${COMPONENT_ADD_INCLUDEDIRS}
+    LDFRAGMENTS ${HW_LDFRAGMENTS}
 )
+
+if(HW_COMPILE_DEFINITIONS)
+    target_compile_definitions(${COMPONENT_LIB} PUBLIC ${HW_COMPILE_DEFINITIONS})
+endif()
 
 if(CONFIG_BT_NIMBLE_ENABLED)
     idf_component_get_property(bt_dir bt COMPONENT_DIR)
