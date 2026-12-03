@@ -196,6 +196,7 @@ void terminal_process_string(char *str) {
 #if defined(CONFIG_IDF_TARGET_ESP32C6) || defined(CONFIG_IDF_TARGET_ESP32S31)
 		commands_printf("CAN2 RX Recoveries: %d", comm_can2_get_rx_recovery_cnt());
 #endif
+		comm_can_print_err_stats();
 
 		esp_ip4_addr_t ip = comm_wifi_get_ip();
 		esp_ip4_addr_t ip_client = comm_wifi_get_ip_client();
