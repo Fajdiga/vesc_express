@@ -311,11 +311,13 @@ static bool config_check(main_config_t *conf, bool clamp) {
 	FLOAT_RANGE(max_charge_current, 0.01f, 15.9f);
 	FLOAT_RANGE(fast_charge_oc_a, 0.03f, JFBMS_FAST_OC_MAX_A);
 	FLOAT_RANGE(soc_filter_const, 0.0f, 1.0f);
+	// Full Voltage only scales SOC, so a higher Charge End raises it instead of
+	// being rejected. This is the one change a check makes outside clamp mode.
+	if (conf->vc_charge_end > conf->vc_full) conf->vc_full = conf->vc_charge_end;
 	CHECK(conf->vc_empty < conf->vc_full, "vc_empty must be below vc_full");
 	CHECK(conf->vc_shutdown < conf->vc_charge_start, "vc_shutdown must be below vc_charge_start");
 	CHECK(conf->vc_charge_min < conf->vc_charge_start, "vc_charge_min must be below vc_charge_start");
 	CHECK(conf->vc_charge_start <= conf->vc_charge_end, "vc_charge_start must not exceed vc_charge_end");
-	CHECK(conf->vc_charge_end <= conf->vc_full, "vc_charge_end must not exceed vc_full");
 	CHECK(conf->vc_balance_end <= conf->vc_balance_start, "vc_balance_end must not exceed vc_balance_start");
 	CHECK(conf->min_charge_current < conf->max_charge_current, "min_charge_current must be below max_charge_current");
 	CHECK(!conf->fast_charge_oc_en || conf->max_charge_current < conf->fast_charge_oc_a,
@@ -328,7 +330,8 @@ static bool config_check(main_config_t *conf, bool clamp) {
 }
 
 bool jfbms_master_validate_config(const main_config_t *conf) {
-	// clamp=false never writes, so dropping const is safe here.
+	// Every caller passes a config in RAM. clamp=false writes only vc_full when
+	// Charge End is above it.
 	return config_check((main_config_t *)conf, false);
 }
 

@@ -353,6 +353,42 @@ p, li { white-space: pre-wrap; }
             <suffix> V</suffix>
             <vTx>9</vTx>
         </vc_balance_min>
+        <vc_empty>
+            <longName>Cell Voltage Empty</longName>
+            <type>1</type>
+            <transmittable>1</transmittable>
+            <description>&lt;html&gt;&lt;body&gt;&lt;p&gt;Lowest-cell voltage, in volts per cell, that JF Link reports as 0 % SOC. It must be below Cell Voltage Full.&lt;/p&gt;&lt;p&gt;This is an SOC reference, not a discharge cutoff. Choose it for the cell chemistry and the usable capacity you want to report.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</description>
+            <cDefine>CONF_VC_EMPTY</cDefine>
+            <editorDecimalsDouble>2</editorDecimalsDouble>
+            <editorScale>1</editorScale>
+            <editAsPercentage>0</editAsPercentage>
+            <maxDouble>4.999</maxDouble>
+            <minDouble>1.5</minDouble>
+            <showDisplay>0</showDisplay>
+            <stepDouble>0.01</stepDouble>
+            <valDouble>3.1</valDouble>
+            <vTxDoubleScale>1</vTxDoubleScale>
+            <suffix> V</suffix>
+            <vTx>9</vTx>
+        </vc_empty>
+        <vc_full>
+            <longName>Cell Voltage Full</longName>
+            <type>1</type>
+            <transmittable>1</transmittable>
+            <description>&lt;html&gt;&lt;body&gt;&lt;p&gt;Lowest-cell voltage, in volts per cell, that JF Link reports as 100 % SOC. It must be above Cell Voltage Empty.&lt;/p&gt;&lt;p&gt;Set it to the voltage the charger charges the cells to. This is an SOC reference; JF Link does not stop charging.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</description>
+            <cDefine>CONF_VC_FULL</cDefine>
+            <editorDecimalsDouble>2</editorDecimalsDouble>
+            <editorScale>1</editorScale>
+            <editAsPercentage>0</editAsPercentage>
+            <maxDouble>4.999</maxDouble>
+            <minDouble>1.5</minDouble>
+            <showDisplay>0</showDisplay>
+            <stepDouble>0.01</stepDouble>
+            <valDouble>4.2</valDouble>
+            <vTxDoubleScale>1</vTxDoubleScale>
+            <suffix> V</suffix>
+            <vTx>9</vTx>
+        </vc_full>
         <max_bal_ch>
             <longName>Max Balance Cells per BQ</longName>
             <type>2</type>
@@ -396,6 +432,8 @@ p, li { white-space: pre-wrap; }
         <ser>vc_balance_min</ser>
         <ser>max_bal_ch</ser>
         <ser>num_parallel</ser>
+        <ser>vc_empty</ser>
+        <ser>vc_full</ser>
     </SerOrder>
     <Grouping>
         <group>
@@ -453,6 +491,13 @@ p, li { white-space: pre-wrap; }
                     <param>vc_balance_end</param>
                     <param>vc_balance_min</param>
                     <param>max_bal_ch</param>
+                </subgroupParams>
+            </subgroup>
+            <subgroup>
+                <subgroupName>State of Charge</subgroupName>
+                <subgroupParams>
+                    <param>vc_empty</param>
+                    <param>vc_full</param>
                 </subgroupParams>
             </subgroup>
         </group>

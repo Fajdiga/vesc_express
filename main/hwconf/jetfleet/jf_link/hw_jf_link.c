@@ -98,6 +98,8 @@ typedef struct {
 	lbm_uint vc_balance_start;
 	lbm_uint vc_balance_end;
 	lbm_uint vc_balance_min;
+	lbm_uint vc_empty;
+	lbm_uint vc_full;
 } config_syms_t;
 
 typedef struct {
@@ -165,7 +167,10 @@ bool jf_link_validate_config(const main_config_t *conf) {
 			isfinite(conf->vc_balance_end) && conf->vc_balance_end >= 0.0f &&
 			conf->vc_balance_end <= conf->vc_balance_start &&
 			isfinite(conf->vc_balance_min) && conf->vc_balance_min >= 1.0f &&
-			conf->vc_balance_min <= 5.0f;
+			conf->vc_balance_min <= 5.0f &&
+			isfinite(conf->vc_empty) && conf->vc_empty >= 1.5f &&
+			isfinite(conf->vc_full) && conf->vc_full <= 4.999f &&
+			conf->vc_empty < conf->vc_full;
 }
 
 static bool control_config_changed(void) {
@@ -479,6 +484,10 @@ static bool compare_symbol(lbm_uint sym, lbm_uint *comp) {
 			lbm_add_symbol_const("vc_balance_end", comp);
 		} else if (comp == &m_syms_cfg.vc_balance_min) {
 			lbm_add_symbol_const("vc_balance_min", comp);
+		} else if (comp == &m_syms_cfg.vc_empty) {
+			lbm_add_symbol_const("vc_empty", comp);
+		} else if (comp == &m_syms_cfg.vc_full) {
+			lbm_add_symbol_const("vc_full", comp);
 		}
 	}
 
@@ -538,6 +547,10 @@ static lbm_value bms_get_set_param(bool set, lbm_value *args, lbm_uint argn) {
 		res = get_or_set_float(set, &cfg->vc_balance_end, &set_arg);
 	} else if (compare_symbol(name, &m_syms_cfg.vc_balance_min)) {
 		res = get_or_set_float(set, &cfg->vc_balance_min, &set_arg);
+	} else if (compare_symbol(name, &m_syms_cfg.vc_empty)) {
+		res = get_or_set_float(set, &cfg->vc_empty, &set_arg);
+	} else if (compare_symbol(name, &m_syms_cfg.vc_full)) {
+		res = get_or_set_float(set, &cfg->vc_full, &set_arg);
 	}
 
 	if (set && res == ENC_SYM_TRUE) {
@@ -1586,9 +1599,10 @@ static void update_vesc_bms_values(void) {
 	bms->temp_max_cell = t_cell_max > -299.0f ? t_cell_max : -300.0f;
 	bms->is_balancing = any_balancing ? 1 : 0;
 
+	// Voltage SOC from the lowest cell, as the master computes it.
 	if (bms->cell_num > 0) {
-		float avg_v = v_tot / (float)bms->cell_num;
-		float soc = (avg_v - 3.0f) / (4.2f - 3.0f);
+		const main_config_t *cfg = (const main_config_t *)&backup.config;
+		float soc = (v_min - cfg->vc_empty) / (cfg->vc_full - cfg->vc_empty);
 		utils_truncate_number(&soc, 0.0f, 1.0f);
 		bms->soc = soc;
 	}

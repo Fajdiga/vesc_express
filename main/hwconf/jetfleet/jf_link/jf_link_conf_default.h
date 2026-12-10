@@ -39,5 +39,15 @@
 #define CONF_NUM_PARALLEL 1
 #endif
 
+// Cell Voltage Empty (SOC reference)
+#ifndef CONF_VC_EMPTY
+#define CONF_VC_EMPTY 3.1
+#endif
+
+// Cell Voltage Full (SOC reference)
+#ifndef CONF_VC_FULL
+#define CONF_VC_FULL 4.2
+#endif
+
 // JF_LINK_CONF_DEFAULT_H_
 #endif

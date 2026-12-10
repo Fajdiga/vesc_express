@@ -9,7 +9,7 @@
 #include <stddef.h>
 
 // Constants
-#define MAIN_CONFIG_T_SIGNATURE		3379398831
+#define MAIN_CONFIG_T_SIGNATURE		239381736
 #define SERIALIZED_CONFIG_LENGTH	264
 
 // Functions

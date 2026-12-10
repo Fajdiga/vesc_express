@@ -66,6 +66,8 @@ int32_t jf_link_confparser_serialize_main_config_t(uint8_t *buffer, size_t capac
 	WRITE_VALUE(4, buffer_append_float32_auto(buffer, conf->vc_balance_min, &ind));
 	WRITE_VALUE(1, buffer[ind++] = (uint8_t)conf->max_bal_ch);
 	WRITE_VALUE(1, buffer[ind++] = (uint8_t)conf->num_parallel);
+	WRITE_VALUE(4, buffer_append_float32_auto(buffer, conf->vc_empty, &ind));
+	WRITE_VALUE(4, buffer_append_float32_auto(buffer, conf->vc_full, &ind));
 
 #undef WRITE_VALUE
 	return ind;
@@ -112,6 +114,8 @@ bool jf_link_confparser_deserialize_main_config_t(const uint8_t *buffer, size_t 
 	READ_VALUE(4, candidate.vc_balance_min = buffer_get_float32_auto(buffer, &ind));
 	READ_VALUE(1, candidate.max_bal_ch = buffer[ind++]);
 	READ_VALUE(1, candidate.num_parallel = buffer[ind++]);
+	READ_VALUE(4, candidate.vc_empty = buffer_get_float32_auto(buffer, &ind));
+	READ_VALUE(4, candidate.vc_full = buffer_get_float32_auto(buffer, &ind));
 
 #undef READ_VALUE
 	if ((size_t)ind != length || !jf_link_validate_config(&candidate)) return false;
@@ -154,4 +158,6 @@ void jf_link_confparser_set_defaults_main_config_t(main_config_t *conf) {
 	conf->vc_balance_min = CONF_BALANCE_MIN;
 	conf->max_bal_ch = CONF_MAX_BAL_CH;
 	conf->num_parallel = CONF_NUM_PARALLEL;
+	conf->vc_empty = CONF_VC_EMPTY;
+	conf->vc_full = CONF_VC_FULL;
 }

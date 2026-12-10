@@ -2107,12 +2107,8 @@ static lbm_value ext_slave_update_vesc_bms(lbm_value *args, lbm_uint argn) {
 	// Update timestamp
 	bms->update_time = xTaskGetTickCount() * portTICK_PERIOD_MS;
 
-	// SOC estimate based on average cell voltage (simple linear approximation)
-	float avg_v = (num_cells > 0) ? (v_tot / num_cells) : 3.7f;
-	bms->soc = (avg_v - 3.0f) / (4.2f - 3.0f);
-	if (bms->soc < 0.0f) bms->soc = 0.0f;
-	if (bms->soc > 1.0f) bms->soc = 1.0f;
-
+	// No SOC here: a slave only measures and balances. JF Link or the master
+	// owns SOC.
 	bms->soh = 1.0f;
 
 	return ENC_SYM_TRUE;

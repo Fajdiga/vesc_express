@@ -76,6 +76,8 @@ typedef struct {
 	float vc_balance_start;
 	float vc_balance_end;
 	float vc_balance_min;
+	float vc_empty;
+	float vc_full;
 } main_config_t;
 
 

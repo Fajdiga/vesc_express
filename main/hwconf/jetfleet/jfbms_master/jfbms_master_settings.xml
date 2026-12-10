@@ -371,7 +371,7 @@ p, li { white-space: pre-wrap; }
             <longName>Cell Voltage Full</longName>
             <type>1</type>
             <transmittable>1</transmittable>
-            <description>&lt;html&gt;&lt;body&gt;&lt;p&gt;Lowest-cell voltage, in volts per cell, used as the full reference for voltage-based SOC. It must be above Cell Voltage Empty and at least as high as the configured charge thresholds.&lt;/p&gt;&lt;p&gt;This is an SOC reference; Charge End Voltage controls when charging stops. Match the cell chemistry.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</description>
+            <description>&lt;html&gt;&lt;body&gt;&lt;p&gt;Lowest-cell voltage, in volts per cell, used as the full reference for voltage-based SOC. It must be above Cell Voltage Empty. If Charge End Voltage is set higher, this is raised to match it when the configuration is written.&lt;/p&gt;&lt;p&gt;This is an SOC reference; Charge End Voltage controls when charging stops. Match the cell chemistry.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</description>
             <cDefine>CONF_VC_FULL</cDefine>
             <editorDecimalsDouble>2</editorDecimalsDouble>
             <editorScale>1</editorScale>
